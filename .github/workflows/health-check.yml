@@ -1,0 +1,49 @@
+name: CI Checks
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install numpy pandas scikit-learn
+
+      - name: Compile check
+        run: python -m py_compile financial_risk_stacking.py
+
+      - name: Smoke test stacking pipeline on synthetic data
+        run: |
+          python - <<'EOF'
+          import financial_risk_stacking as frs
+          from sklearn.model_selection import train_test_split
+
+          df = frs.generate_financial_risk_dataset(n_samples=250, random_state=42)
+          X = df.drop(columns=["default_risk"])
+          y = df["default_risk"]
+          X_train, X_test, y_train, y_test = train_test_split(
+              X, y, test_size=0.2, stratify=y, random_state=42
+          )
+          prep = frs.build_preprocessor(X_train)
+          model = frs.build_stacking_classifier(prep, cv_folds=3, random_state=42)
+          model.fit(X_train, y_train)
+          probs = model.predict_proba(X_test)[:, 1]
+          assert probs.shape == (len(X_test),)
+          assert ((probs >= 0.0) & (probs <= 1.0)).all()
+          EOF
