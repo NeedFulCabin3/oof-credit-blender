@@ -1,4 +1,4 @@
-# oof-credit-blender
+# OFF Credit Blender
 
 Out-of-fold stacking ensemble for binary financial credit risk forecasting using scikit-learn.
 
