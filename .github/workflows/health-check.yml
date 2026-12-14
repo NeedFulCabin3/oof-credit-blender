@@ -26,12 +26,12 @@ jobs:
           pip install numpy pandas scikit-learn
 
       - name: Compile check
-        run: python -m py_main
+        run: python -m py_compile main.py
 
       - name: Smoke test stacking pipeline on synthetic data
         run: |
           python - <<'EOF'
-          import financial_risk_stacking as frs
+          import main as frs
           from sklearn.model_selection import train_test_split
 
           df = frs.generate_financial_risk_dataset(n_samples=250, random_state=42)
