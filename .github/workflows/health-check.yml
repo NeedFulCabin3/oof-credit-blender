@@ -26,7 +26,7 @@ jobs:
           pip install numpy pandas scikit-learn
 
       - name: Compile check
-        run: python -m py_compile financial_risk_stacking.py
+        run: python -m py_main.py
 
       - name: Smoke test stacking pipeline on synthetic data
         run: |
